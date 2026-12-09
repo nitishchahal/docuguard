@@ -323,9 +323,9 @@ export default function App() {
   ).length;
 
   const sidebarContent = (
-    <div className="h-full flex flex-col bg-[#F8FAFC] border-r border-slate-200 w-64 shrink-0">
+    <div className="workspace-sidebar h-full flex flex-col border-r w-64 shrink-0">
       {/* Brand Header */}
-      <div className="h-14 px-5 flex items-center justify-between border-b border-slate-200 shrink-0">
+      <div className="workspace-brand h-16 px-5 flex items-center justify-between border-b shrink-0">
         <a
           href="#home"
           onClick={(e) => {
@@ -333,9 +333,12 @@ export default function App() {
             setActiveTab(isApproved ? 'query' : 'guest_chat');
             setMobileNavOpen(false);
           }}
-          className="font-display text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0"
+          className="font-display text-lg font-bold tracking-tight whitespace-nowrap shrink-0 flex items-center gap-2.5"
         >
-          DocuGuard
+          <span className="workspace-brand-mark" aria-hidden="true">
+            <ShieldCheck className="w-4 h-4" />
+          </span>
+          <span>DocuGuard</span>
         </a>
         <button
           type="button"
@@ -360,16 +363,16 @@ export default function App() {
                 setActiveTab(item.id);
                 setMobileNavOpen(false);
               }}
-              className={`w-full flex items-center justify-between px-3 py-2 text-xs font-medium rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+              className={`workspace-nav-item w-full flex items-center justify-between px-3 py-2.5 text-xs font-medium rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
                 isActive
-                  ? 'bg-white text-slate-900 border border-slate-200 shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 border border-transparent'
+                  ? 'workspace-nav-active'
+                  : 'workspace-nav-idle'
               }`}
             >
               <span className="flex items-center gap-2.5">
                 <Icon
                   className={`w-4 h-4 shrink-0 ${
-                    isActive ? 'text-blue-700' : 'text-slate-400'
+                    isActive ? 'text-emerald-800' : 'text-slate-400'
                   }`}
                 />
                 <span>{item.label}</span>
@@ -498,7 +501,7 @@ export default function App() {
   );
 
   return (
-    <div className="h-screen w-screen overflow-hidden flex bg-[#F8FAFC] text-slate-900">
+    <div className="workspace-shell h-screen w-screen overflow-hidden flex text-slate-900">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex h-full">{sidebarContent}</aside>
 
@@ -516,7 +519,7 @@ export default function App() {
       {/* Main Content Shell */}
       <div className="flex-1 flex flex-col min-w-0 min-h-0">
         {/* Top Bar Contract: Breadcrumb Left, 1 Primary Action Right */}
-        <header className="h-14 px-5 bg-white border-b border-slate-200 flex items-center justify-between gap-6 shrink-0">
+        <header className="workspace-header h-16 px-5 bg-white border-b border-slate-200 flex items-center justify-between gap-6 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -556,7 +559,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setUploadOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="workspace-primary-action inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 <Upload className="w-3.5 h-3.5" />
                 <span>Upload Document</span>

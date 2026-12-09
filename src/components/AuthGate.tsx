@@ -294,100 +294,112 @@ export const AuthGate: React.FC<AuthGateProps> = ({
   const showFirstRunAdminBanner = bootstrap && !bootstrap.adminConfigured;
 
   return (
-    <div className="min-h-screen w-full bg-[#F8FAFC] text-slate-900 flex flex-col">
+    <div className="auth-shell min-h-screen w-full text-slate-900 flex flex-col">
       {/* Top Bar */}
-      <header className="h-14 px-6 bg-white border-b border-slate-200 flex items-center justify-between shrink-0">
-        <div className="flex items-center gap-2.5">
-          <span className="font-display text-lg font-bold tracking-tight text-slate-900">
-            DocuGuard
+      <header className="auth-topbar h-16 px-6 sm:px-10 flex items-center justify-between shrink-0">
+        <div className="brand-lockup flex items-center gap-3">
+          <span className="brand-mark" aria-hidden="true">
+            <ShieldCheck className="w-5 h-5" />
           </span>
-          <span className="text-slate-300 hidden sm:inline">·</span>
-          <span className="text-xs text-slate-500 hidden sm:inline">
-            Multi-Tenant RBAC Knowledge Workspace
-          </span>
+          <div className="flex items-baseline gap-3">
+            <span className="font-display text-xl font-bold tracking-tight">
+              DocuGuard
+            </span>
+            <span className="brand-caption hidden sm:inline">
+              PRIVATE KNOWLEDGE WORKSPACE
+            </span>
+          </div>
         </div>
 
         <button
           type="button"
           onClick={onContinueAsGuest}
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 hover:border-slate-300 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          className="auth-guest-link inline-flex items-center gap-2 px-4 py-2 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0"
         >
-          <MessageSquareHeart className="w-3.5 h-3.5 text-blue-700" />
-          <span>Chat as Guest</span>
+          <MessageSquareHeart className="w-4 h-4" />
+          <span>Guest access</span>
         </button>
       </header>
 
       {/* Main Centered Split Gateway */}
-      <main className="flex-1 flex items-center justify-center p-6">
-        <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <main className="auth-main flex-1 flex items-center justify-center px-5 py-10 sm:px-8">
+        <div className="auth-layout w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-8 xl:gap-16 items-center">
           {/* Left Column: Access Model & Guest Option */}
-          <div className="lg:col-span-5 space-y-6 pt-2">
-            <div>
-              <h1 className="font-display text-3xl font-bold tracking-tight text-slate-900 leading-tight">
-                Verified access to clinical & enterprise protocols
+          <div className="auth-story lg:col-span-5 space-y-7">
+            <div className="space-y-5">
+              <div className="story-eyebrow">
+                <span className="story-eyebrow-dot" />
+                TRUSTED KNOWLEDGE, THOUGHTFULLY PROTECTED
+              </div>
+              <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-tight leading-[1.08]">
+                Trusted answers.
+                <br />
+                <span>Protected knowledge.</span>
               </h1>
-              <p className="text-sm text-slate-600 mt-3 leading-relaxed">
-                Sign in with your organization account or create a new profile. Every new staff member verifies their email address first and receives document-level RBAC access once an Administrator approves their role.
+              <p className="story-copy text-sm leading-7">
+                One considered place for your organization’s guidance. Sign in to find answers grounded in approved documents, with access shaped around your role.
               </p>
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
-              <div className="text-xs font-semibold text-slate-900">
-                How role verification works
+            <div className="auth-step-card p-5 sm:p-6 space-y-5">
+              <div className="flex items-center justify-between gap-3">
+                <div className="text-sm font-semibold">Access, with care</div>
+                <span className="step-card-caption">YOUR FIRST VISIT</span>
               </div>
-              <ol className="space-y-3 text-xs text-slate-600">
-                <li className="flex items-start gap-2.5">
-                  <span className="font-mono text-[11px] font-semibold text-blue-700 mt-0.5">
+              <ol className="space-y-4 text-xs leading-5">
+                <li className="flex items-start gap-3">
+                  <span className="step-number font-mono text-[11px] font-semibold mt-0.5">
                     01
                   </span>
                   <span>
-                    <strong className="text-slate-900 font-medium">Sign up & select your role</strong> — choose your organization and requested staff role (Clinician, HR, Intern, or Admin).
+                    <strong className="text-slate-900 font-medium">Create your account</strong> — choose your organization and request the role that fits your work.
                   </span>
                 </li>
-                <li className="flex items-start gap-2.5">
-                  <span className="font-mono text-[11px] font-semibold text-blue-700 mt-0.5">
+                <li className="flex items-start gap-3">
+                  <span className="step-number font-mono text-[11px] font-semibold mt-0.5">
                     02
                   </span>
                   <span>
-                    <strong className="text-slate-900 font-medium">Verify your email code</strong> — enter the 6-digit verification code sent to your inbox to enter your home workspace.
+                    <strong className="text-slate-900 font-medium">Verify your email</strong> — confirm it with the six-digit code sent to your inbox.
                   </span>
                 </li>
-                <li className="flex items-start gap-2.5">
-                  <span className="font-mono text-[11px] font-semibold text-blue-700 mt-0.5">
+                <li className="flex items-start gap-3">
+                  <span className="step-number font-mono text-[11px] font-semibold mt-0.5">
                     03
                   </span>
                   <span>
-                    <strong className="text-slate-900 font-medium">Admin confirms your role</strong> — organization SOP access stays locked until an Admin approves your role. Everyday & health Q&A works immediately.
+                    <strong className="text-slate-900 font-medium">Your administrator reviews access</strong> — organization documents become available once your role is approved.
                   </span>
                 </li>
               </ol>
             </div>
 
             {/* Guest Health & Everyday Chat Card */}
-            <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
-              <div className="flex items-center gap-2 text-xs font-semibold text-slate-900">
-                <MessageSquareHeart className="w-4 h-4 text-blue-700 shrink-0" />
-                <span>Have a normal question or health symptom?</span>
+            <div className="auth-guest-card p-5 flex items-start gap-4">
+              <span className="guest-icon shrink-0">
+                <MessageSquareHeart className="w-4 h-4" />
+              </span>
+              <div className="space-y-2">
+                <div className="text-sm font-semibold">Just looking for a general answer?</div>
+                <p className="text-xs leading-5">
+                  Guest chat is available without an account and never accesses internal organization documents.
+                </p>
+                <button
+                  type="button"
+                  onClick={onContinueAsGuest}
+                  className="auth-text-link inline-flex items-center gap-2 text-xs font-semibold cursor-pointer"
+                >
+                  Continue as guest <ArrowRight className="w-3.5 h-3.5" />
+                </button>
               </div>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                You can chat immediately as a Guest without creating an account—for example, asking about fever, bloating, nausea, or general medical questions. Guest chat never accesses internal organization documents.
-              </p>
-              <button
-                type="button"
-                onClick={onContinueAsGuest}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-medium text-slate-900 bg-slate-50 border border-slate-200 rounded-lg hover:bg-slate-100 hover:border-slate-300 transition-colors cursor-pointer whitespace-nowrap"
-              >
-                <span>Continue as Guest (General & Health Chat)</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
             </div>
           </div>
 
           {/* Right Column: Auth Card */}
-          <div className="lg:col-span-7">
+          <div className="auth-form-column lg:col-span-7">
             {/* First-Run Admin Setup Prompt (only when no admin exists yet) */}
             {showFirstRunAdminBanner && mode !== 'admin_setup' && (
-              <div className="mb-4 p-4 bg-white border border-blue-200 rounded-xl flex flex-wrap items-center justify-between gap-3">
+              <div className="auth-first-run mb-4 p-4 rounded-xl flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-start gap-2.5 min-w-0 flex-1">
                   <ShieldAlert className="w-4 h-4 text-blue-700 mt-0.5 shrink-0" />
                   <div className="text-xs">
@@ -409,18 +421,18 @@ export const AuthGate: React.FC<AuthGateProps> = ({
               </div>
             )}
 
-            <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+            <div className="auth-panel overflow-hidden">
               {/* Mode Switcher Tabs (Sign In / Sign Up) */}
               {mode !== 'verify' && (
-                <div className="px-6 pt-5 pb-4 border-b border-slate-200 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+                <div className="auth-panel-tabs px-6 pt-5 pb-4 flex items-center justify-between gap-3">
+                  <div className="auth-mode-tabs flex items-center gap-1 p-1 rounded-lg">
                     <button
                       type="button"
                       onClick={() => switchMode('login')}
                       className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                         mode === 'login'
-                          ? 'bg-white text-slate-900 shadow-2xs'
-                          : 'text-slate-600 hover:text-slate-900'
+                          ? 'auth-mode-selected'
+                          : 'auth-mode-unselected'
                       }`}
                     >
                       Sign In
@@ -430,8 +442,8 @@ export const AuthGate: React.FC<AuthGateProps> = ({
                       onClick={() => switchMode('signup')}
                       className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                         mode === 'signup'
-                          ? 'bg-white text-slate-900 shadow-2xs'
-                          : 'text-slate-600 hover:text-slate-900'
+                          ? 'auth-mode-selected'
+                          : 'auth-mode-unselected'
                       }`}
                     >
                       Create Account
@@ -442,8 +454,8 @@ export const AuthGate: React.FC<AuthGateProps> = ({
                         onClick={() => switchMode('admin_setup')}
                         className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                           mode === 'admin_setup'
-                            ? 'bg-white text-slate-900 shadow-2xs'
-                            : 'text-slate-600 hover:text-slate-900'
+                            ? 'auth-mode-selected'
+                            : 'auth-mode-unselected'
                         }`}
                       >
                         Admin Setup
@@ -451,13 +463,13 @@ export const AuthGate: React.FC<AuthGateProps> = ({
                     )}
                   </div>
 
-                  <span className="text-[11px] font-mono text-slate-400 hidden sm:inline">
-                    RBAC · Verified Email
+                  <span className="panel-security-note text-[11px] hidden sm:inline">
+                    <ShieldCheck className="w-3.5 h-3.5" /> VERIFIED ACCESS
                   </span>
                 </div>
               )}
 
-              <div className="p-6 space-y-5">
+              <div className="auth-panel-content p-6 sm:p-8 space-y-5">
                 {error && (
                   <div className="p-3.5 rounded-lg bg-red-50 border border-red-200 flex items-start gap-2.5 text-xs text-red-800">
                     <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
@@ -476,11 +488,11 @@ export const AuthGate: React.FC<AuthGateProps> = ({
                 {mode === 'login' && (
                   <form onSubmit={handleLogin} className="space-y-4">
                     <div>
-                      <h2 className="text-base font-semibold text-slate-900">
-                        Sign in to DocuGuard
+                      <h2 className="text-xl font-semibold text-slate-900">
+                        Welcome back
                       </h2>
-                      <p className="text-xs text-slate-500 mt-0.5">
-                        Enter your email and password. New users will be directed to sign up automatically.
+                      <p className="text-sm text-slate-500 mt-1">
+                        Sign in to continue to your organization’s knowledge.
                       </p>
                     </div>
 
@@ -538,7 +550,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({
                       ) : (
                         <ShieldCheck className="w-4 h-4" />
                       )}
-                      <span>{submitting ? 'Checking credentials...' : 'Verify & Sign In'}</span>
+                      <span>{submitting ? 'Checking credentials...' : 'Sign in securely'}</span>
                     </button>
 
                     <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
@@ -548,7 +560,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({
                         onClick={() => switchMode('signup')}
                         className="font-medium text-blue-700 hover:text-blue-900 cursor-pointer"
                       >
-                        Create an account
+                        Create an account <ArrowRight className="inline w-3.5 h-3.5 ml-1" />
                       </button>
                     </div>
                   </form>
