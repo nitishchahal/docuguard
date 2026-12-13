@@ -78,7 +78,7 @@ export const GuestChatView: React.FC<GuestChatViewProps> = ({
         query: trimmed,
         answer: '',
         streaming: true,
-        stageLabel: 'Generating general health & everyday guidance...',
+        stageLabel: 'Generating general health & everyday guidance',
       },
     ]);
     setInput('');
