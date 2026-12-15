@@ -294,7 +294,11 @@ export const AuthGate: React.FC<AuthGateProps> = ({
   const showFirstRunAdminBanner = bootstrap && !bootstrap.adminConfigured;
 
   return (
-    <div className="auth-shell min-h-screen w-full text-slate-900 flex flex-col">
+    <div
+      className={`auth-shell min-h-screen w-full text-slate-900 flex flex-col ${
+        mode === 'login' ? 'auth-shell-login' : ''
+      }`}
+    >
       {/* Top Bar */}
       <header className="auth-topbar h-16 px-6 sm:px-10 flex items-center justify-between shrink-0">
         <div className="brand-lockup flex items-center gap-3">
@@ -421,7 +425,11 @@ export const AuthGate: React.FC<AuthGateProps> = ({
               </div>
             )}
 
-            <div className="auth-panel overflow-hidden">
+            <div
+              className={`auth-panel overflow-hidden ${
+                mode === 'login' ? 'auth-panel-login' : ''
+              }`}
+            >
               {/* Mode Switcher Tabs (Sign In / Sign Up) */}
               {mode !== 'verify' && (
                 <div className="auth-panel-tabs px-6 pt-5 pb-4 flex items-center justify-between gap-3">
