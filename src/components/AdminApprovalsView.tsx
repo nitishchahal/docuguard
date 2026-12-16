@@ -7,6 +7,7 @@ import {
   Users,
   AlertCircle,
   RotateCcw,
+  Loader2,
 } from 'lucide-react';
 import type { UserProfile, UserRole } from '../types/rag';
 
@@ -99,169 +100,228 @@ export const AdminApprovalsView: React.FC<AdminApprovalsViewProps> = ({
   const pendingCount = users.filter((u) => u.roleStatus === 'pending').length;
   const approvedCount = users.filter((u) => u.roleStatus === 'approved').length;
   const rejectedCount = users.filter((u) => u.roleStatus === 'rejected').length;
+  const isInitialLoading = loading && users.length === 0;
 
   return (
-    <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-[1360px] w-full mx-auto">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-semibold text-slate-900 tracking-tight">
-            Staff Role Approvals & Access Control
-          </h1>
-          <p className="text-sm text-slate-600 mt-1">
-            Review new sign-ups and confirm whether each user is granted their requested organization role. Users cannot retrieve internal SOP documents until approved.
-          </p>
+    <div className="flex-1 overflow-y-auto px-4 py-5 sm:p-6 space-y-5 max-w-[1360px] w-full mx-auto">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <div className="mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#dce4d8] bg-[#edf2e9] text-[#315b47]">
+            <Users className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#718071]">
+              Account administration
+            </p>
+            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#24372d]">
+              Access approvals
+            </h1>
+            <p className="mt-1 max-w-2xl text-sm leading-6 text-[#68746d]">
+              Verify staff accounts and assign the right level of access. Internal SOPs remain restricted until approval.
+            </p>
+          </div>
         </div>
 
         <button
           type="button"
           onClick={() => void loadUsers()}
           disabled={loading}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          className="inline-flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border border-[#dfe3d9] bg-[#fffefa] px-3.5 py-2.5 text-xs font-semibold text-[#405447] shadow-sm transition-colors hover:bg-[#f4f5ef] disabled:cursor-wait disabled:opacity-60"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-          <span>Refresh List</span>
+          <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+          <span>{loading && users.length > 0 ? 'Refreshing…' : 'Refresh list'}</span>
         </button>
-      </div>
+      </header>
 
       {error && (
-        <div className="p-3.5 rounded-lg bg-red-50 border border-red-200 flex items-center gap-2.5 text-xs text-red-800">
-          <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+        <div role="alert" className="flex items-center gap-2.5 rounded-lg border border-[#efd2cc] bg-[#fff5f2] p-3.5 text-sm text-[#8d3f32]">
+          <AlertCircle className="h-4 w-4 shrink-0 text-[#b44f3d]" aria-hidden="true" />
           <span>{error}</span>
         </div>
       )}
 
-      {/* Summary KPI Strip */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 bg-white border border-slate-200 rounded-lg divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
-        <div className="p-4">
-          <div className="text-xs text-slate-500">Registered Accounts</div>
-          <div className="text-2xl font-semibold font-mono tabular-nums text-slate-900 mt-1">
-            {users.length}
+      <section aria-label="Account overview" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="rounded-xl border border-[#e5e5dc] bg-[#fffefa] p-4 shadow-[0_1px_2px_rgba(35,52,40,0.03)]">
+          <div className="text-xs font-medium text-[#748076]">Registered accounts</div>
+          <div className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-[#24372d]">
+            {isInitialLoading ? '—' : users.length}
           </div>
-          <div className="text-[11px] text-slate-500 mt-1">All tenant staff</div>
+          <div className="mt-1 text-xs text-[#879087]">Accounts on file</div>
         </div>
-        <div className="p-4">
-          <div className="text-xs text-slate-500">Pending Confirmation</div>
-          <div className="text-2xl font-semibold font-mono tabular-nums text-amber-700 mt-1">
-            {pendingCount}
+        <div className="rounded-xl border border-[#e9dfc9] bg-[#fffdf7] p-4 shadow-[0_1px_2px_rgba(35,52,40,0.03)]">
+          <div className="text-xs font-medium text-[#82714d]">Awaiting review</div>
+          <div className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-[#986c25]">
+            {isInitialLoading ? '—' : pendingCount}
           </div>
-          <div className="text-[11px] text-slate-500 mt-1">Awaiting Admin review</div>
+          <div className="mt-1 text-xs text-[#93876f]">Require a decision</div>
         </div>
-        <div className="p-4">
-          <div className="text-xs text-slate-500">Approved Staff</div>
-          <div className="text-2xl font-semibold font-mono tabular-nums text-emerald-700 mt-1">
-            {approvedCount}
+        <div className="rounded-xl border border-[#dce5d8] bg-[#fbfdf9] p-4 shadow-[0_1px_2px_rgba(35,52,40,0.03)]">
+          <div className="text-xs font-medium text-[#617565]">Approved staff</div>
+          <div className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-[#315b47]">
+            {isInitialLoading ? '—' : approvedCount}
           </div>
-          <div className="text-[11px] text-slate-500 mt-1">Active RBAC access</div>
+          <div className="mt-1 text-xs text-[#829084]">Access currently enabled</div>
         </div>
-        <div className="p-4">
-          <div className="text-xs text-slate-500">Declined Requests</div>
-          <div className="text-2xl font-semibold font-mono tabular-nums text-slate-700 mt-1">
-            {rejectedCount}
+        <div className="rounded-xl border border-[#e5e5dc] bg-[#fffefa] p-4 shadow-[0_1px_2px_rgba(35,52,40,0.03)]">
+          <div className="text-xs font-medium text-[#748076]">Declined requests</div>
+          <div className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-[#5b655e]">
+            {isInitialLoading ? '—' : rejectedCount}
           </div>
-          <div className="text-[11px] text-slate-500 mt-1">Blocked from SOPs</div>
+          <div className="mt-1 text-xs text-[#879087]">Access not granted</div>
         </div>
       </section>
 
-      {/* Users Table */}
-      <section className="bg-white border border-slate-200 rounded-lg overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Users className="w-4 h-4 text-slate-600" />
-            <h2 className="text-sm font-semibold text-slate-900">
-              Account Role Approval Queue
+      <section className="overflow-hidden rounded-xl border border-[#e3e4db] bg-[#fffefa] shadow-[0_2px_8px_rgba(35,52,40,0.035)]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e9e9e1] px-5 py-4">
+          <div>
+            <h2 className="text-base font-semibold tracking-tight text-[#26382e]">
+              Staff access
             </h2>
+            <p className="mt-0.5 text-xs text-[#7a857c]">
+              Review requests, confirm identity, and manage assigned roles.
+            </p>
           </div>
-          <span className="text-xs font-mono tabular-nums text-slate-500">
-            {users.length} account{users.length === 1 ? '' : 's'}
-          </span>
+          <div className="flex items-center gap-2">
+            {pendingCount > 0 && !isInitialLoading && (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#eadcbf] bg-[#fff9eb] px-2.5 py-1 text-[11px] font-semibold text-[#8f6828]">
+                <Clock className="h-3 w-3" aria-hidden="true" />
+                {pendingCount} to review
+              </span>
+            )}
+            <span className="text-xs tabular-nums text-[#7a857c]">
+              {isInitialLoading ? 'Loading…' : `${users.length} ${users.length === 1 ? 'account' : 'accounts'}`}
+            </span>
+          </div>
         </div>
 
-        {users.length === 0 ? (
-          <div className="p-10 text-center text-xs text-slate-500">
-            No registered staff accounts yet. When new users sign up and verify their email, their role requests will appear here for your confirmation.
+        {isInitialLoading ? (
+          <div role="status" className="flex min-h-52 flex-col items-center justify-center gap-3 px-6 py-10 text-sm text-[#718071]">
+            <Loader2 className="h-5 w-5 animate-spin text-[#52725b]" aria-hidden="true" />
+            <span>Loading staff accounts…</span>
+          </div>
+        ) : error && users.length === 0 ? (
+          <div className="flex min-h-52 flex-col items-center justify-center px-6 py-10 text-center">
+            <p className="text-sm font-medium text-[#344a3a]">Account list unavailable</p>
+            <p className="mt-1 max-w-sm text-xs leading-5 text-[#7a857c]">
+              We couldn’t load the staff accounts. Check your connection and try again.
+            </p>
+            <button
+              type="button"
+              onClick={() => void loadUsers()}
+              disabled={loading}
+              className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-[#dfe3d9] bg-white px-3 py-2 text-xs font-semibold text-[#405447] transition-colors hover:bg-[#f4f5ef] disabled:opacity-60"
+            >
+              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+              Try again
+            </button>
+          </div>
+        ) : users.length === 0 ? (
+          <div className="flex min-h-52 flex-col items-center justify-center px-6 py-10 text-center">
+            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#f0f2eb] text-[#617565]">
+              <Users className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <p className="mt-3 text-sm font-medium text-[#344a3a]">No staff accounts yet</p>
+            <p className="mt-1 max-w-sm text-xs leading-5 text-[#7a857c]">
+              New sign-ups will appear here after their email address has been verified.
+            </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+            <table className="w-full min-w-[1080px] border-collapse text-left">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-medium text-slate-500">
-                  <th className="py-2.5 px-5">User & Email</th>
-                  <th className="py-2.5 px-4">Organization</th>
-                  <th className="py-2.5 px-4">Email Verified</th>
-                  <th className="py-2.5 px-4">Requested / Active Role</th>
-                  <th className="py-2.5 px-4">Status</th>
-                  <th className="py-2.5 px-4">Grant Role</th>
-                  <th className="py-2.5 px-5 text-right">Decision</th>
+                <tr className="border-b border-[#e9e9e1] bg-[#f7f7f1] text-[10px] font-semibold uppercase tracking-[0.08em] text-[#78837a]">
+                  <th scope="col" className="px-5 py-3">Staff member</th>
+                  <th scope="col" className="px-4 py-3">Organization</th>
+                  <th scope="col" className="px-4 py-3">Email status</th>
+                  <th scope="col" className="px-4 py-3">Requested / active role</th>
+                  <th scope="col" className="px-4 py-3">Status</th>
+                  <th scope="col" className="px-4 py-3">Assign role</th>
+                  <th scope="col" className="px-5 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-xs">
+              <tbody className="divide-y divide-[#eeeee8] text-xs">
                 {users.map((u) => {
                   const isSelf = u.id === currentAdminId;
                   const isBusy = busyUserId === u.id;
                   const draftRole = roleDrafts[u.id] ?? u.requestedRole;
+                  const initials = u.name
+                    .trim()
+                    .split(/\s+/)
+                    .filter(Boolean)
+                    .slice(0, 2)
+                    .map((part) => part[0])
+                    .join('')
+                    .toUpperCase();
                   return (
-                    <tr key={u.id} className="hover:bg-slate-50/70">
-                      <td className="py-3 px-5">
-                        <div className="font-medium text-slate-900">
-                          {u.name}
-                          {isSelf && (
-                            <span className="ml-1.5 text-[11px] font-mono text-blue-700">
-                              (You)
-                            </span>
-                          )}
-                        </div>
-                        <div className="text-[11px] font-mono text-slate-500 mt-0.5">
-                          {u.email}
+                    <tr key={u.id} className="transition-colors hover:bg-[#f8f8f3]">
+                      <td className="px-5 py-3.5">
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#e1e6dc] bg-[#f0f3ec] text-[11px] font-semibold text-[#49644f]">
+                            {initials}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="font-semibold text-[#26382e]">
+                              {u.name}
+                              {isSelf && (
+                                <span className="ml-1.5 rounded bg-[#eef1e9] px-1.5 py-0.5 text-[10px] font-medium text-[#617565]">
+                                  You
+                                </span>
+                              )}
+                            </div>
+                            <div className="mt-0.5 max-w-[230px] truncate text-[11px] text-[#7c877e]" title={u.email}>
+                              {u.email}
+                            </div>
+                          </div>
                         </div>
                       </td>
 
-                      <td className="py-3 px-4 text-slate-700 whitespace-nowrap">
+                      <td className="whitespace-nowrap px-4 py-3.5 text-[#47584d]">
                         {u.orgName}
                       </td>
 
-                      <td className="py-3 px-4 whitespace-nowrap">
+                      <td className="whitespace-nowrap px-4 py-3.5">
                         {u.emailVerified ? (
-                          <span className="inline-flex items-center gap-1 text-emerald-700 font-medium">
-                            <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#edf4eb] px-2 py-1 font-medium text-[#386247]">
+                            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                             Verified
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-amber-700 font-medium">
-                            <Clock className="w-3.5 h-3.5" />
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fbf3e3] px-2 py-1 font-medium text-[#8b6829]">
+                            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                             Unverified
                           </span>
                         )}
                       </td>
 
-                      <td className="py-3 px-4 font-mono whitespace-nowrap">
-                        <div className="text-slate-900">
-                          Req: {u.requestedRole}
+                      <td className="whitespace-nowrap px-4 py-3.5">
+                        <div className="font-medium text-[#344a3a]">
+                          {u.requestedRole}
                         </div>
-                        <div className="text-[11px] text-slate-500">
-                          Active: {u.approvedRole ?? 'None'}
+                        <div className="mt-0.5 text-[11px] text-[#828b83]">
+                          Active: {u.approvedRole ?? '—'}
                         </div>
                       </td>
 
-                      <td className="py-3 px-4 whitespace-nowrap">
+                      <td className="whitespace-nowrap px-4 py-3.5">
                         {u.roleStatus === 'approved' ? (
-                          <span className="inline-flex items-center gap-1 text-emerald-700 font-medium">
-                            <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#edf4eb] px-2 py-1 font-medium text-[#386247]">
+                            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                             Approved
                           </span>
                         ) : u.roleStatus === 'rejected' ? (
-                          <span className="inline-flex items-center gap-1 text-red-700 font-medium">
-                            <XCircle className="w-3.5 h-3.5" />
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fbefec] px-2 py-1 font-medium text-[#9b4a3c]">
+                            <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
                             Declined
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-amber-700 font-medium">
-                            <Clock className="w-3.5 h-3.5" />
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fbf3e3] px-2 py-1 font-medium text-[#8b6829]">
+                            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                             Pending
                           </span>
                         )}
                       </td>
 
-                      <td className="py-3 px-4 whitespace-nowrap">
+                      <td className="whitespace-nowrap px-4 py-3.5">
                         <select
                           aria-label={`Assign role for ${u.name}`}
                           disabled={isSelf || isBusy}
@@ -272,7 +332,7 @@ export const AdminApprovalsView: React.FC<AdminApprovalsViewProps> = ({
                               [u.id]: e.target.value as UserRole,
                             }))
                           }
-                          className="px-2.5 py-1 text-xs bg-slate-50 border border-slate-200 rounded-md focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 disabled:opacity-50"
+                          className="rounded-lg border border-[#dfe3d9] bg-[#f8f8f3] px-2.5 py-1.5 text-xs text-[#344a3a] transition-colors focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#52725b]/30 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           {ASSIGNABLE_ROLES.map((r) => (
                             <option key={r} value={r}>
@@ -282,23 +342,29 @@ export const AdminApprovalsView: React.FC<AdminApprovalsViewProps> = ({
                         </select>
                       </td>
 
-                      <td className="py-3 px-5 text-right whitespace-nowrap">
+                      <td className="whitespace-nowrap px-5 py-3.5 text-right">
                         {isSelf ? (
-                          <span className="text-[11px] font-mono text-slate-400">
-                            Active Admin
+                          <span className="text-[11px] font-medium text-[#859087]">
+                            Your account
                           </span>
                         ) : (
-                          <div className="inline-flex items-center gap-1.5">
+                          <div className="inline-flex items-center justify-end gap-1.5">
                             <button
                               type="button"
                               disabled={isBusy}
                               onClick={() => void handleDecision(u.id, 'approve')}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-white bg-emerald-700 rounded hover:bg-emerald-800 disabled:opacity-50 transition-colors cursor-pointer"
+                              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#315b47] px-2.5 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-[#244635] disabled:cursor-wait disabled:opacity-55"
                             >
-                              <CheckCircle2 className="w-3 h-3" />
-                              <span>
-                                {u.roleStatus === 'approved' ? 'Update Role' : 'Approve'}
-                              </span>
+                              {isBusy ? (
+                                <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+                              ) : (
+                                <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                              )}
+                              {isBusy
+                                ? 'Saving…'
+                                : u.roleStatus === 'approved'
+                                  ? 'Update role'
+                                  : 'Approve'}
                             </button>
 
                             {u.roleStatus !== 'rejected' && (
@@ -306,10 +372,10 @@ export const AdminApprovalsView: React.FC<AdminApprovalsViewProps> = ({
                                 type="button"
                                 disabled={isBusy}
                                 onClick={() => void handleDecision(u.id, 'reject')}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-red-700 bg-white border border-red-200 rounded hover:bg-red-50 disabled:opacity-50 transition-colors cursor-pointer"
+                                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#ead8d3] bg-white px-2.5 py-1.5 text-[11px] font-medium text-[#914d40] transition-colors hover:bg-[#fbf3f0] disabled:cursor-wait disabled:opacity-50"
                               >
-                                <XCircle className="w-3 h-3" />
-                                <span>Decline</span>
+                                <XCircle className="h-3 w-3" aria-hidden="true" />
+                                Decline
                               </button>
                             )}
 
@@ -318,11 +384,11 @@ export const AdminApprovalsView: React.FC<AdminApprovalsViewProps> = ({
                                 type="button"
                                 disabled={isBusy}
                                 onClick={() => void handleDecision(u.id, 'revoke')}
-                                title="Reset to pending"
-                                className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-slate-600 bg-white border border-slate-200 rounded hover:bg-slate-50 disabled:opacity-50 transition-colors cursor-pointer"
+                                aria-label={`Reset ${u.name}'s approval to pending`}
+                                title="Reset approval to pending"
+                                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[#dfe3d9] bg-white text-[#66736b] transition-colors hover:bg-[#f4f5ef] disabled:cursor-wait disabled:opacity-50"
                               >
-                                <RotateCcw className="w-3 h-3" />
-                                <span>Revoke</span>
+                                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                               </button>
                             )}
                           </div>
