@@ -15,7 +15,7 @@ import type {
   UserRole,
 } from '../src/types/rag.ts';
 
-export const GENERATION_MODEL = 'gemini-4-hydrogen';
+export const GENERATION_MODEL = 'gemini-3.5-flash-lite';
 
 export function hasCohereRerankKey(): boolean {
   const key = process.env.COHERE_API_KEY?.trim();

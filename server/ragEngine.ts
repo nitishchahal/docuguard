@@ -31,7 +31,7 @@ import {
   synthesizeStructuredCitations,
 } from './langchainRetrieval.ts';
 
-const EMBEDDING_MODEL = 'gemini-embedding-2';
+const EMBEDDING_MODEL = 'gemini-embedding-001';
 const SEMANTIC_CACHE_THRESHOLD = 0.95;
 
 const STOP_WORDS = new Set([
@@ -637,7 +637,7 @@ class MultiTenantRagEngine {
     const topK = params.topK ?? 5;
     const allowGeneralFallback = params.allowGeneralFallback !== false;
 
-    params.onEvent('stage', { label: 'Embedding query with gemini-embedding-2...' });
+    params.onEvent('stage', { label: `Embedding query with ${EMBEDDING_MODEL}...` });
     const embedStart = performance.now();
     await this.ensureCorpusEmbedded();
     const [queryVector] = await this.embedTexts([params.query]);
@@ -1163,7 +1163,7 @@ class MultiTenantRagEngine {
       );
       job.totalChunks = newChunks.length;
 
-      // Stage 3: Batched Embedding via gemini-embedding-2
+      // Stage 3: Batched embedding
       job.stage = 'embedding';
       job.progressPercent = 50;
 
