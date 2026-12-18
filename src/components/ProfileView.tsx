@@ -129,7 +129,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             ) : user.roleStatus === 'rejected' ? (
               <span className="inline-flex items-center gap-1.5 text-red-700">
                 <XCircle className="w-4 h-4" />
-                <span>Role Request Declined</span>
+                <span>Role Request Not Accepted</span>
               </span>
             ) : (
               <span className="inline-flex items-center gap-1.5 text-amber-700">
