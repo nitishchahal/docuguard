@@ -114,7 +114,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 <span>·</span>
                 <span className="inline-flex items-center gap-1 text-emerald-700 font-medium">
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  Email Verified
+                  Email Verified and Checked Against Organization Domain
                 </span>
               </div>
             </div>
