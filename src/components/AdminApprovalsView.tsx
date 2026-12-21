@@ -111,7 +111,7 @@ export const AdminApprovalsView: React.FC<AdminApprovalsViewProps> = ({
           </div>
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#718071]">
-              Account administration
+              Account administration One
             </p>
             <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#24372d]">
               Access approvals
