@@ -117,7 +117,7 @@ export const AdminApprovalsView: React.FC<AdminApprovalsViewProps> = ({
               Access approvals
             </h1>
             <p className="mt-1 max-w-2xl text-sm leading-6 text-[#68746d]">
-              Verify staff accounts and assign the right level of access. Internal SOPs remain restricted until approval.
+              Verify staff accounts and assign the right level of access. Internal SOPs remain restricted until approved.
             </p>
           </div>
         </div>
