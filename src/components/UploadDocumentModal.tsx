@@ -146,7 +146,7 @@ export const UploadDocumentModal: React.FC<UploadDocumentModalProps> = ({
               Ingest Document into Async Pipeline
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Extracts pages with layout awareness, chunks with overlap, tags RBAC permissions, and embeds with Gemini embeddings.
+              Extracts pages with layout awareness, chunks with overlap, tag RBAC permissions, and embeds with Gemini embeddings.
             </p>
           </div>
           <button
