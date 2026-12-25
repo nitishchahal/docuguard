@@ -401,7 +401,7 @@ export default function App() {
               className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 mb-1.5"
             >
               <Building2 className="w-3.5 h-3.5 text-slate-400" />
-              Admin Tenant Scope
+              Admin Tenant Scope and Role
             </label>
             <select
               id="tenant-select"
