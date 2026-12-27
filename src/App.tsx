@@ -351,7 +351,8 @@ export default function App() {
       </div>
 
       {/* Primary Navigation */}
-      <nav className="p-3 space-y-1 flex-1 overflow-y-auto">
+      <div className="px-4 pt-5 pb-2 workspace-nav-heading">Workspace</div>
+      <nav className="px-3 pb-3 space-y-1 flex-1 overflow-y-auto">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.id;
@@ -451,22 +452,34 @@ export default function App() {
       )}
 
       {/* Signed-In User Profile Card & Sign Out */}
-      <div className="p-4 border-t border-slate-200 bg-white space-y-2.5 shrink-0">
+      <div className="workspace-user-card p-3 border-t shrink-0">
         <button
           type="button"
           onClick={() => {
             setActiveTab('profile');
             setMobileNavOpen(false);
           }}
-          className="w-full text-left group cursor-pointer"
+          className="w-full text-left group cursor-pointer px-1 py-1"
         >
-          <div className="text-xs font-semibold text-slate-900 group-hover:text-blue-700 truncate transition-colors">
-            {currentUser.name}
+          <div className="flex items-center gap-2.5">
+            <div className="workspace-avatar" aria-hidden="true">
+              {currentUser.name
+                .split(' ')
+                .map((part) => part[0])
+                .slice(0, 2)
+                .join('')
+                .toUpperCase()}
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="text-xs font-semibold text-slate-900 group-hover:text-emerald-700 truncate transition-colors">
+                {currentUser.name}
+              </div>
+              <div className="text-[11px] text-slate-500 truncate mt-0.5">
+                {currentUser.email}
+              </div>
+            </div>
           </div>
-          <div className="text-[11px] text-slate-500 truncate mt-0.5">
-            {currentUser.email}
-          </div>
-          <div className="mt-1.5 text-[11px] font-medium flex items-center gap-1">
+          <div className="mt-2.5 text-[11px] font-medium flex items-center gap-1 px-0.5">
             {isApproved && currentUser.approvedRole ? (
               <span className="inline-flex items-center gap-1 text-emerald-700">
                 <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
@@ -534,27 +547,35 @@ export default function App() {
               aria-label="Breadcrumb"
               className="flex items-center gap-2 text-xs text-slate-500 min-w-0 truncate"
             >
-              <span className="font-medium text-slate-900 whitespace-nowrap">
-                {activeOrg.name}
-              </span>
-              <span aria-hidden="true">/</span>
-              <span className="text-slate-700 whitespace-nowrap truncate">
-                {activeTabLabel}
-              </span>
-              <span aria-hidden="true" className="hidden sm:inline">
-                ·
-              </span>
-              <span className="hidden sm:inline font-mono text-slate-500 whitespace-nowrap">
-                {isApproved
-                  ? effectiveRole
-                  : currentUser.roleStatus === 'rejected'
-                  ? 'Role Declined'
-                  : `Pending (${currentUser.requestedRole})`}
-              </span>
+              <div className="workspace-page-icon" aria-hidden="true">
+                {(() => {
+                  const ActiveIcon =
+                    navItems.find((item) => item.id === activeTab)?.icon ?? MessageSquareText;
+                  return <ActiveIcon className="w-4 h-4" />;
+                })()}
+              </div>
+              <div className="min-w-0">
+                <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+                  {activeOrg.name}
+                </div>
+                <div className="text-sm font-semibold text-slate-900 whitespace-nowrap truncate mt-0.5">
+                  {activeTabLabel}
+                </div>
+              </div>
             </nav>
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
+            <div className="workspace-role-pill hidden md:flex">
+              <span className="workspace-status-dot" />
+              <span>
+                {isApproved
+                  ? effectiveRole
+                  : currentUser.roleStatus === 'rejected'
+                  ? 'Role Declined'
+                  : `Pending · ${currentUser.requestedRole}`}
+              </span>
+            </div>
             {isAdmin ? (
               <button
                 type="button"
@@ -578,7 +599,7 @@ export default function App() {
         </header>
 
         {/* Active Workspace Viewport */}
-        <main className="flex-1 flex flex-col min-h-0 overflow-hidden">
+        <main className="workspace-main flex-1 flex flex-col min-h-0 overflow-hidden">
           {activeTab === 'guest_chat' && (
             <GuestChatView
               isGuest={false}
