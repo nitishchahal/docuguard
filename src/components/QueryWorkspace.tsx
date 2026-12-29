@@ -1,11 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Send,
-  ShieldCheck,
   ThumbsUp,
   ThumbsDown,
   Zap,
-  RotateCcw,
   AlertCircle,
   Loader2,
   Code2,
@@ -30,6 +28,11 @@ import type {
 } from '../types/rag';
 import { CitationText } from './CitationText';
 import { SourceDocumentViewer } from './SourceDocumentViewer';
+import {
+  formatRerankerName,
+  QueryWorkspaceControls,
+  QueryWorkspaceEmptyState,
+} from './query/QueryWorkspacePanels';
 
 interface ChatTurn {
   id: string;
@@ -117,19 +120,6 @@ const PRESET_QUERIES: Record<
   ],
 };
 
-const RETRIEVAL_MODES: { value: RetrievalMode; label: string }[] = [
-  { value: 'hybrid_rerank', label: 'Hybrid + Rerank' },
-  { value: 'hybrid_rrf', label: 'Hybrid RRF' },
-  { value: 'dense', label: 'Dense Vector' },
-  { value: 'bm25', label: 'BM25 Keyword' },
-];
-
-function formatRerankerName(provider: RerankerProvider): string {
-  if (provider === 'cohere_rerank_v3.5') return 'Cohere Rerank v3.5';
-  if (provider === 'gemini_cross_encoder') return 'Gemini Cross-Encoder';
-  return 'Disabled';
-}
-
 export const QueryWorkspace: React.FC<QueryWorkspaceProps> = ({
   authToken,
   activeOrg,
@@ -160,8 +150,6 @@ export const QueryWorkspace: React.FC<QueryWorkspaceProps> = ({
     () => documents.filter((d) => d.allowedRoles.includes(activeRole)),
     [documents, activeRole]
   );
-
-  const restrictedDocsCount = documents.length - authorizedDocs.length;
 
   useEffect(() => {
     if (manualDocId && !authorizedDocs.some((d) => d.id === manualDocId)) {
@@ -438,140 +426,51 @@ export const QueryWorkspace: React.FC<QueryWorkspaceProps> = ({
   const presets = PRESET_QUERIES[activeOrg.id] ?? PRESET_QUERIES.org_mercy;
 
   return (
-    <div className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
+    <div className="query-workspace flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
       {/* Left Pane: Grounded Query Stream & Retrieval Controls */}
-      <div className="flex-1 flex flex-col min-w-0 min-h-0 bg-white">
+      <div className="query-chat-pane flex-1 flex flex-col min-w-0 min-h-0 bg-white">
         {/* Retrieval Configuration Bar */}
-        <div className="px-5 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-white shrink-0">
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg overflow-x-auto">
-            {RETRIEVAL_MODES.map((m) => (
-              <button
-                key={m.value}
-                type="button"
-                onClick={() => setMode(m.value)}
-                className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  mode === m.value
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                {m.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-3.5">
-            <label className="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer select-none whitespace-nowrap">
-              <input
-                type="checkbox"
-                checked={allowGeneralFallback}
-                onChange={(e) => setAllowGeneralFallback(e.target.checked)}
-                className="rounded border-slate-300 text-blue-700 focus:ring-blue-600"
-              />
-              <span>General AI Fallback</span>
-            </label>
-
-            <label className="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer select-none whitespace-nowrap">
-              <input
-                type="checkbox"
-                checked={useSemanticCache}
-                onChange={(e) => setUseSemanticCache(e.target.checked)}
-                className="rounded border-slate-300 text-blue-700 focus:ring-blue-600"
-              />
-              <span>Cache (&ge;0.95)</span>
-            </label>
-
-            {turns.length > 0 && (
-              <button
-                type="button"
-                onClick={() => {
-                  setTurns([]);
-                  setActiveCitationIdx(null);
-                  setActiveQuote(null);
-                  setSelectedTurnId(null);
-                }}
-                className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-900 cursor-pointer whitespace-nowrap"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                Clear
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Active RBAC Pre-Filter Boundary & LangChain Runtime Summary */}
-        <div className="px-5 py-2.5 border-b border-slate-200 bg-slate-50/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 shrink-0">
-          <div className="flex items-center gap-2 min-w-0">
-            <ShieldCheck className="w-4 h-4 text-blue-700 shrink-0" />
-            <span className="truncate">
-              RBAC scope: <strong className="font-semibold text-slate-900">{activeOrg.name}</strong>
-              <span className="mx-1.5 text-slate-400">·</span>
-              Role: <strong className="font-semibold text-slate-900">{activeRole}</strong>
-              <span className="mx-1.5 text-slate-400 hidden xl:inline">·</span>
-              <span className="hidden xl:inline text-slate-500 font-mono text-[11px]">
-                LangChain.js ·{' '}
-                {pipelineInfo
-                  ? formatRerankerName(pipelineInfo.activeReranker)
-                  : 'Cross-Encoder'}{' '}
-                · JSON Citations
-              </span>
-            </span>
-          </div>
-          <div className="font-mono tabular-nums text-[11px] text-slate-500 whitespace-nowrap">
-            {authorizedDocs.length} of {documents.length} tenant docs authorized
-            {restrictedDocsCount > 0 && (
-              <span className="text-amber-700 ml-2">
-                ({restrictedDocsCount} restricted pre-retrieval)
-              </span>
-            )}
-          </div>
-        </div>
+        <QueryWorkspaceControls
+          mode={mode}
+          onModeChange={setMode}
+          useSemanticCache={useSemanticCache}
+          onSemanticCacheChange={setUseSemanticCache}
+          allowGeneralFallback={allowGeneralFallback}
+          onGeneralFallbackChange={setAllowGeneralFallback}
+          hasTurns={turns.length > 0}
+          onClear={() => {
+            setTurns([]);
+            setActiveCitationIdx(null);
+            setActiveQuote(null);
+            setSelectedTurnId(null);
+          }}
+          activeOrg={activeOrg}
+          activeRole={activeRole}
+          pipelineInfo={pipelineInfo}
+          authorizedDocsCount={authorizedDocs.length}
+          totalDocsCount={documents.length}
+        />
 
         {/* Conversation Feed */}
-        <div className="flex-1 overflow-y-auto px-5 py-6 space-y-6">
+        <div className="query-feed flex-1 overflow-y-auto px-5 py-6 space-y-6">
           {turns.length === 0 ? (
-            <div className="max-w-2xl mx-auto py-4 space-y-6">
-              <div>
-                <h1 className="text-xl font-semibold text-slate-900 tracking-tight">
-                  Citation-Grounded Multi-Tenant Retrieval
-                </h1>
-                <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">
-                  Powered by a LangChain.js <code className="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">RbacHybridRetriever</code> + <code className="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">RunnableSequence</code> Cross-Encoder Reranker ({pipelineInfo ? formatRerankerName(pipelineInfo.activeReranker) : 'Gemini Cross-Encoder'}) and Gemini Structured JSON Citation Outputs. Click any inline marker or extracted quote to highlight the exact source text.
-                </p>
-              </div>
-
-              <div className="space-y-2">
-                <p className="text-xs font-medium text-slate-500">
-                  Test prompts for {activeOrg.name} (active role: {activeRole})
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {presets.map((p) => (
-                    <button
-                      key={p.label}
-                      type="button"
-                      onClick={() => runQuery(p.prompt)}
-                      className="text-left p-3.5 rounded-lg border border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60 transition-colors cursor-pointer group"
-                    >
-                      <div className="text-xs font-semibold text-slate-900 group-hover:text-blue-700 transition-colors">
-                        {p.label}
-                      </div>
-                      <div className="text-xs text-slate-600 mt-1 line-clamp-2 leading-relaxed">
-                        {p.prompt}
-                      </div>
-                      <div className="text-[11px] text-slate-400 mt-2 font-mono">
-                        {p.note}
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
+              <QueryWorkspaceEmptyState
+                activeOrg={activeOrg}
+                activeRole={activeRole}
+                rerankerName={
+                  pipelineInfo
+                    ? formatRerankerName(pipelineInfo.activeReranker)
+                    : 'Gemini Cross-Encoder'
+                }
+                presets={presets}
+                onQuery={(prompt) => void runQuery(prompt)}
+              />
           ) : (
             <div className="max-w-3xl mx-auto space-y-7">
               {turns.map((turn) => {
                 const inspectorMode = openInspectorIds[turn.id] ?? null;
                 return (
-                  <div key={turn.id} className="space-y-3">
+                  <div key={turn.id} className="query-turn space-y-3">
                     {/* User Query Header */}
                     <div className="flex items-start justify-between gap-4 pb-2 border-b border-slate-100">
                       <div>
@@ -890,7 +789,7 @@ export const QueryWorkspace: React.FC<QueryWorkspaceProps> = ({
             e.preventDefault();
             void runQuery(input);
           }}
-          className="px-5 py-3.5 border-t border-slate-200 bg-white shrink-0"
+          className="query-composer px-5 py-3.5 border-t border-slate-200 bg-white shrink-0"
         >
           <div className="max-w-3xl mx-auto flex items-center gap-2">
             <input
@@ -899,12 +798,12 @@ export const QueryWorkspace: React.FC<QueryWorkspaceProps> = ({
               onChange={(e) => setInput(e.target.value)}
               disabled={isStreaming}
               placeholder={`Ask ${activeOrg.name} SOPs or any general question as ${activeRole}...`}
-              className="flex-1 px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+              className="query-input flex-1 px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
             />
             <button
               type="submit"
               disabled={isStreaming || !input.trim()}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 disabled:opacity-45 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="query-submit inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 disabled:opacity-45 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               {isStreaming ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -918,7 +817,7 @@ export const QueryWorkspace: React.FC<QueryWorkspaceProps> = ({
       </div>
 
       {/* Right Split-Screen Pane: Interactive Source Document & Page Highlight Viewer */}
-      <div className="w-full lg:w-[45%] xl:w-[46%] h-[460px] lg:h-auto shrink-0 border-t lg:border-t-0 border-slate-200">
+      <div className="query-source-pane w-full lg:w-[45%] xl:w-[46%] h-[460px] lg:h-auto shrink-0 border-t lg:border-t-0 border-slate-200">
         <SourceDocumentViewer
           document={activeDocument}
           activeCitation={activeCitation}
