@@ -125,7 +125,7 @@ export const SourceDocumentViewer: React.FC<SourceDocumentViewerProps> = ({
             No source document selected
           </p>
           <p className="text-xs text-slate-500 max-w-xs leading-relaxed">
-            Run a query and click any inline citation marker such as [1] to jump directly to the cited page and inspect the highlighted passage.
+            Run or Start a query and click any inline citation marker such as [1] to jump directly to the cited page and inspect the highlighted passage.
           </p>
         </div>
       </div>
